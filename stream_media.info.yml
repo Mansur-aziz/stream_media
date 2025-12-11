@@ -1,0 +1,9 @@
+name: Stream Media
+type: module
+description: 'Provides pluggable streaming backends for video processing and delivery with HLS/DASH support'
+package: Media
+core_version_requirement: ^10 || ^11
+dependencies:
+  - drupal:media
+  - drupal:file
+  - drupal:field

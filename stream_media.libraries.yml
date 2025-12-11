@@ -1,0 +1,11 @@
+videojs:
+  version: 8.x
+  css:
+    theme:
+      https://cdn.jsdelivr.net/npm/video.js@8/dist/video-js.min.css: { type: external, minified: true }
+  js:
+    https://cdn.jsdelivr.net/npm/video.js@8/dist/video.min.js: { type: external, minified: true }
+    https://cdn.jsdelivr.net/npm/videojs-contrib-quality-levels@4/dist/videojs-contrib-quality-levels.min.js: { type: external, minified: true }
+    js/stream-media.js: {}
+  dependencies:
+    - core/drupal

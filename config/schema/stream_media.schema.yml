@@ -1,0 +1,15 @@
+stream_media.settings:
+  type: config_object
+  label: 'Stream Media settings'
+  mapping:
+    enabled:
+      type: boolean
+      label: 'Enable automatic video processing'
+    backend:
+      type: string
+      label: 'Active backend plugin ID'
+    backend_config:
+      type: sequence
+      label: 'Backend-specific configuration'
+      sequence:
+        type: string

@@ -1,0 +1,7 @@
+stream_media.settings:
+  path: '/admin/config/media/stream-media'
+  defaults:
+    _form: '\Drupal\stream_media\Form\SettingsForm'
+    _title: 'Stream Media Settings'
+  requirements:
+    _permission: 'administer stream media'

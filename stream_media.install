@@ -1,0 +1,131 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for the Stream Media module.
+ */
+
+use Drupal\field\Entity\FieldStorageConfig;
+use Drupal\field\Entity\FieldConfig;
+
+/**
+ * Implements hook_install().
+ */
+function stream_media_install() {
+  // Create streaming_url field on video media type
+  $field_storage = FieldStorageConfig::loadByName('media', 'field_streaming_url');
+  if (!$field_storage) {
+    $field_storage = FieldStorageConfig::create([
+      'field_name' => 'field_streaming_url',
+      'entity_type' => 'media',
+      'type' => 'string',
+      'cardinality' => 1,
+      'settings' => [
+        'max_length' => 2048,
+      ],
+    ]);
+    $field_storage->save();
+  }
+
+  // Create streaming_status field on video media type
+  $field_storage = FieldStorageConfig::loadByName('media', 'field_streaming_status');
+  if (!$field_storage) {
+    $field_storage = FieldStorageConfig::create([
+      'field_name' => 'field_streaming_status',
+      'entity_type' => 'media',
+      'type' => 'string',
+      'cardinality' => 1,
+      'settings' => [
+        'max_length' => 50,
+      ],
+    ]);
+    $field_storage->save();
+  }
+
+  // Attach fields to video media bundle
+  if (\Drupal::entityTypeManager()->getStorage('media_type')->load('video')) {
+    $field = FieldConfig::loadByName('media', 'video', 'field_streaming_url');
+    if (!$field) {
+      $field = FieldConfig::create([
+        'field_name' => 'field_streaming_url',
+        'entity_type' => 'media',
+        'bundle' => 'video',
+        'label' => 'Streaming URL',
+        'description' => 'The HLS/DASH streaming URL for this video.',
+        'required' => FALSE,
+      ]);
+      $field->save();
+    }
+
+    $field = FieldConfig::loadByName('media', 'video', 'field_streaming_status');
+    if (!$field) {
+      $field = FieldConfig::create([
+        'field_name' => 'field_streaming_status',
+        'entity_type' => 'media',
+        'bundle' => 'video',
+        'label' => 'Streaming Status',
+        'description' => 'The processing status of this video (pending, processing, ready, failed).',
+        'required' => FALSE,
+      ]);
+      $field->save();
+    }
+
+    \Drupal::messenger()->addStatus(t('Stream Media fields have been added to the Video media type.'));
+  }
+  else {
+    \Drupal::messenger()->addWarning(t('Video media type not found. Please create it and manually add the streaming fields.'));
+  }
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function stream_media_uninstall() {
+  // Clean up configuration
+  \Drupal::configFactory()->getEditable('stream_media.settings')->delete();
+  
+  // Optionally remove fields (commented out to preserve data)
+  // $field = FieldConfig::loadByName('media', 'video', 'field_streaming_url');
+  // if ($field) {
+  //   $field->delete();
+  // }
+  // $field = FieldConfig::loadByName('media', 'video', 'field_streaming_status');
+  // if ($field) {
+  //   $field->delete();
+  // }
+}
+
+/**
+ * Implements hook_requirements().
+ */
+function stream_media_requirements($phase) {
+  $requirements = [];
+
+  if ($phase === 'runtime') {
+    $config = \Drupal::config('stream_media.settings');
+    $backend = $config->get('backend');
+
+    if ($backend === 'local_ffmpeg') {
+      $backend_config = $config->get('backend_config') ?: [];
+      $ffmpeg_path = $backend_config['ffmpeg_path'] ?? '/usr/bin/ffmpeg';
+
+      if (!file_exists($ffmpeg_path)) {
+        $requirements['stream_media_ffmpeg'] = [
+          'title' => t('Stream Media - FFmpeg'),
+          'value' => t('Not found'),
+          'description' => t('FFmpeg binary not found at @path. Video processing will not work.', ['@path' => $ffmpeg_path]),
+          'severity' => REQUIREMENT_ERROR,
+        ];
+      }
+      else {
+        $requirements['stream_media_ffmpeg'] = [
+          'title' => t('Stream Media - FFmpeg'),
+          'value' => t('Available'),
+          'severity' => REQUIREMENT_OK,
+        ];
+      }
+    }
+  }
+
+  return $requirements;
+}

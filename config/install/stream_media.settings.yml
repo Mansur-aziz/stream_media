@@ -1,0 +1,3 @@
+enabled: true
+backend: 'local_ffmpeg'
+backend_config: []

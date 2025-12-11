@@ -1,0 +1,8 @@
+services:
+  stream_media.backend_manager:
+    class: Drupal\stream_media\Service\BackendManager
+    arguments: ['@plugin.manager.stream_media_backend', '@config.factory', '@logger.factory']
+  
+  plugin.manager.stream_media_backend:
+    class: Drupal\stream_media\Plugin\StreamMediaBackendPluginManager
+    parent: default_plugin_manager

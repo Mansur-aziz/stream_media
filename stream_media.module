@@ -1,0 +1,76 @@
+<?php
+
+/**
+ * @file
+ * Stream Media module hooks and functions.
+ */
+
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\media\MediaInterface;
+
+/**
+ * Implements hook_media_insert().
+ */
+function stream_media_media_insert(EntityInterface $entity) {
+  if ($entity instanceof MediaInterface && $entity->bundle() === 'video') {
+    _stream_media_enqueue_processing($entity);
+  }
+}
+
+/**
+ * Implements hook_media_update().
+ */
+function stream_media_media_update(EntityInterface $entity) {
+  if ($entity instanceof MediaInterface && $entity->bundle() === 'video') {
+    // Check if the video file has changed
+    $original = $entity->original;
+    $source_field = $entity->getSource()->getConfiguration()['source_field'];
+    
+    if ($entity->hasField($source_field) && $original->hasField($source_field)) {
+      $current_fid = $entity->get($source_field)->target_id;
+      $original_fid = $original->get($source_field)->target_id;
+      
+      if ($current_fid !== $original_fid) {
+        _stream_media_enqueue_processing($entity);
+      }
+    }
+  }
+}
+
+/**
+ * Helper function to enqueue video processing.
+ */
+function _stream_media_enqueue_processing(MediaInterface $media) {
+  $config = \Drupal::config('stream_media.settings');
+  
+  if (!$config->get('enabled')) {
+    return;
+  }
+  
+  $queue = \Drupal::queue('stream_media_queue');
+  $queue->createItem([
+    'media_id' => $media->id(),
+    'timestamp' => time(),
+  ]);
+  
+  \Drupal::logger('stream_media')->info('Enqueued video processing for media @id', [
+    '@id' => $media->id(),
+  ]);
+}
+
+/**
+ * Implements hook_theme().
+ */
+function stream_media_theme($existing, $type, $theme, $path) {
+  return [
+    'stream_media_player' => [
+      'variables' => [
+        'url' => NULL,
+        'poster' => NULL,
+        'width' => '100%',
+        'height' => 'auto',
+        'attributes' => [],
+      ],
+    ],
+  ];
+}

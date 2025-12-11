@@ -1,0 +1,4 @@
+administer stream media:
+  title: 'Administer Stream Media'
+  description: 'Configure streaming backends and settings'
+  restrict access: true

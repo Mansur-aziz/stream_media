@@ -1,0 +1,27 @@
+{#
+/**
+ * @file
+ * Default theme implementation for the Stream Media player.
+ *
+ * Available variables:
+ * - url: The streaming URL (HLS playlist).
+ * - poster: Optional poster image URL.
+ * - width: Player width.
+ * - height: Player height.
+ * - attributes: Additional HTML attributes.
+ */
+#}
+<video
+  class="stream-media-player video-js vjs-default-skin"
+  {% if width %}style="width: {{ width }}; {% if height %}height: {{ height }};{% endif %}"{% endif %}
+  {% if attributes.controls %}controls{% endif %}
+  {% if attributes.autoplay %}autoplay{% endif %}
+  {% if poster %}poster="{{ poster }}"{% endif %}
+  preload="auto"
+  data-setup='{}'>
+  <source src="{{ url }}" type="application/x-mpegURL">
+  <p class="vjs-no-js">
+    To view this video please enable JavaScript, and consider upgrading to a web browser that
+    <a href="https://videojs.com/html5-video-support/" target="_blank">supports HTML5 video</a>
+  </p>
+</video>
